@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meister Caja</title>
+<meta name="theme-color" content="#b3261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f1ee;--card:#fff;--ink:#1d1b1a;--mut:#6d6863;--line:#e4e0db;
+  --red:#b3261e;--red2:#8f1d17;--redbg:#fdecea;--brn:#7b684d;--brnbg:#f1ece4;
+  --amb:#a86200;--ambbg:#fff3df;--grn:#1d7a46;--grnbg:#e5f4ec;--blu:#245f9e;--blubg:#e6eff9;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px}
+.mono,.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{background:var(--red);color:#fff;padding:12px 18px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.top .brand{display:flex;align-items:center;gap:10px}
+header.top .logo{width:34px;height:34px;border-radius:9px;background:#fff;color:var(--red);display:grid;place-items:center;font-weight:700;font-size:19px}
+header.top h1{font-size:16px;margin:0;font-weight:600}
+header.top .sub{font-size:12px;opacity:.85}
+header.top .sp{flex:1}
+header.top a,header.top .hbtn{color:#fff;text-decoration:none;font-size:12.5px;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 9px;background:rgba(255,255,255,.08);cursor:pointer}
+nav.tabs{display:flex;gap:4px;padding:8px 18px 0;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:58px;z-index:9;overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:10px 12px;border-bottom:3px solid transparent;cursor:pointer;color:var(--mut);font-weight:500;white-space:nowrap}
+nav.tabs button.on{color:var(--red);border-bottom-color:var(--red)}
+main{padding:16px 18px 60px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;border:1px solid var(--line)}
+.card h3{margin:0 0 10px;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card h3 .sp{flex:1}
+.muted{color:var(--mut);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--mut)}
+.kpi .v{font-size:21px;font-weight:600;margin-top:4px}
+.kpi .s{font-size:11.5px;color:var(--mut);margin-top:3px}
+.kpi.bad .v{color:var(--red)} .kpi.ok .v{color:var(--grn)} .kpi.warn .v{color:var(--amb)}
+.btn{border:0;background:var(--red);color:#fff;border-radius:9px;padding:9px 14px;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--brnbg);color:var(--ink)}
+.btn.ghost{background:none;color:var(--mut);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--ink);color:#fff}
+.alert{display:flex;gap:10px;padding:9px 12px;border-radius:9px;margin-bottom:8px;font-size:13px;align-items:flex-start}
+.alert.red{background:var(--redbg);color:#7a1410}.alert.amb{background:var(--ambbg);color:#6b3f00}.alert.grn{background:var(--grnbg);color:#0f4d2a}.alert.blu{background:var(--blubg);color:#173f6b}
+.tblw{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#faf8f5;font-weight:600;position:sticky;top:0;z-index:1}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:inherit;z-index:2}
+th:first-child{background:#faf8f5}
+tr{background:#fff}
+tr.sec td{background:#f6f3ee;font-weight:600;color:var(--brn);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+tr.tot td{font-weight:600;background:#fbfaf8}
+tr.big td{font-weight:700;background:#f1ece4}
+tr.min td{color:var(--mut);font-style:italic}
+td.neg{color:var(--red)} td.clk{cursor:pointer} td.clk:hover{background:var(--blubg)}
+td.zero{color:#c9c3bc}
+td.l,th.l{text-align:left}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;background:var(--brnbg);color:var(--brn)}
+.pill.auto{background:var(--blubg);color:var(--blu)}.pill.red{background:var(--redbg);color:var(--red)}.pill.grn{background:var(--grnbg);color:var(--grn)}.pill.amb{background:var(--ambbg);color:var(--amb)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+label.f{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=checkbox]{width:auto}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:110px}
+.row>.nf{flex:0 0 auto;min-width:0}
+.modal{position:fixed;inset:0;background:rgba(20,16,14,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.modal h3{margin:0 0 10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d1b1a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60}
+.login{max-width:380px;margin:9vh auto;padding:0 16px}
+.login .card{padding:22px}
+.pinin{font-size:26px;letter-spacing:10px;text-align:center}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.src{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.src:last-child{border-bottom:0}
+.dot{width:12px;height:12px;border-radius:50%;margin:auto}
+.dot.ok{background:var(--grn)}.dot.warn{background:var(--amb)}.dot.bad{background:var(--red)}.dot.off{background:#c9c3bc}
+.demo{background:var(--ambbg);color:#6b3f00;text-align:center;padding:6px;font-size:12.5px;font-weight:500}
+@media (max-width:640px){main{padding:12px 10px 60px}header.top{padding:10px 12px;position:static}nav.tabs{top:0;padding:6px 8px 0}.kpi .v{font-size:18px}}
+@media print{header.top,nav.tabs,.noprint{display:none!important}main{padding:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   Meister Caja · MVP (dic 2026)
+   Proyección de caja a 13 semanas, método directo, en USD (Bs a tasa BCV).
+   Fuentes:
+     · App de Ventas (Apps Script): CxC por factura (maestro del sistema),
+       pedidos de la app aún sin facturar, cobros registrados por verificar.
+     · App de Planta ("Planta Meister"): órdenes de compra → pagos a proveedores.
+     · Carga manual / Excel-CSV (exportes de Profit): bancos, CxP, nómina,
+       impuestos, deuda, CAPEX y otros.
+   Estado propio guardado en el Drive como "Meister Caja".
+   ===================================================================== */
+const API = "https://script.google.com/macros/s/AKfycbxK3r0wGWp1Gr-3P5ewu7x75MuHLlcWo_AIvQ-y8VM69wy65JVsLFpcvgvGRlZpTmGC0g/exec";
+const SYNC_NAME = "Meister Caja";
+const LSK = "meister-caja-v1";
+const DAY = 864e5, WEEKS = 13;
+
+const CATS_IN = ["Cobranza CxC","Ventas de contado","Anticipos de clientes","Otros ingresos","Préstamos recibidos","Aportes de capital"];
+const CATS_OUT = ["Proveedores","Nómina","Impuestos","Servicios","Gastos operativos","Transporte","Mantenimiento","CAPEX","Deuda (capital)","Intereses","Dividendos","Otros egresos"];
+
+const DEF_PARAMS = {
+  cajaMin: 20000,          // USD · mínimo operativo definido por la gerencia (supuesto, por validar)
+  diasCredito: 15,         // días de crédito que se dan al facturar un pedido (supuesto)
+  atraso: 7,               // atraso promedio sobre el vencimiento (supuesto: DSO 51 vs crédito)
+  dpo: 43,                 // días de pago a proveedores (plan 2027: 43 hoy)
+  leadOC: 2,               // días de la orden a la recepción
+  corteCxc: "",            // fecha del maestro de CxC; pedidos posteriores cuentan como "por facturar"
+  cxcFuente: "app",        // app | import
+  ocModo: "todas",         // todas | sinrecibir
+  buckets: [[30,90,0,3],[60,70,1,5],[90,50,2,7],[99999,20,3,12]], // [hasta días vencida, % recuperable, semana desde, semana hasta]
+  sc: {
+    probable:  {atraso:0,  cobro:100, pedidos:100, egresos:100},
+    pesimista: {atraso:15, cobro:85,  pedidos:80,  egresos:105},
+    optimista: {atraso:-5, cobro:100, pedidos:110, egresos:100}
+  }
+};
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2,10);
+const d0 = d => {const x=new Date(d);x.setHours(0,0,0,0);return x};
+const iso = d => {const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const addD = (d,n) => {const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fromIso = s => {if(!s)return null;const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const fromDmy = s => {if(!s)return null;const m=String(s).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(!m)return fromIso(s);let y=+m[3];if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1])};
+const fd = d => {if(!d)return"—";const x=new Date(d);return String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0")};
+const fdy = d => {if(!d)return"—";const x=new Date(d);return fd(x)+"/"+x.getFullYear()};
+const TODAY = d0(new Date());
+const W0 = (()=>{const x=d0(new Date());const wd=(x.getDay()+6)%7;return addD(x,-wd)})(); // lunes de esta semana
+function wIdx(d){if(!d)return null;const i=Math.floor((d0(d)-W0)/DAY/7);return i<0?0:i>=WEEKS?null:i}
+const r2 = n => Math.round((+n||0)*100)/100;
+function money(n,opt){opt=opt||{};const cur=UI.cur;let v=+n||0;if(cur==="bs")v*=tasa();const a=Math.abs(v);
+  const s=a>=1e6&&opt.k?(a/1e6).toLocaleString("es-VE",{maximumFractionDigits:2})+" M":a.toLocaleString("es-VE",{maximumFractionDigits:opt.dec?2:0,minimumFractionDigits:opt.dec?2:0});
+  return (v<0?"−":"")+(cur==="bs"?"Bs ":"$ ")+s}
+function parseNum(v){if(typeof v==="number")return v;let s=String(v==null?"":v).trim().replace(/[^\d,.\-]/g,"");if(!s)return NaN;
+  const c=s.lastIndexOf(","),p=s.lastIndexOf(".");
+  if(c>-1&&p>-1){s=c>p?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"")}
+  else if(c>-1){s=(s.split(",").length===2&&s.split(",")[1].length!==3)?s.replace(",","."):s.replace(/,/g,"")}
+  else if(p>-1&&s.split(".").length>2){s=s.replace(/\./g,"")}
+  else if(p>-1&&s.split(".")[1].length===3&&s.split(".")[0].length<=3&&!/^0/.test(s)){s=s.replace(".","")}
+  return parseFloat(s)}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
+const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+
+/* ---------- estado ---------- */
+let ST = null;          // estado propio de Caja (se sincroniza)
+let SRC = {vend:null,datos:null,planta:null,at:null,err:{}}; // fuentes leídas
+let SES = null;         // {pin, demo}
+let UI = {tab:"res",sc:"probable",cur:"usd",modal:null,filt:"",busy:false,err:""};
+
+function blankST(){return{v:1,_t:0,cuentas:[],movs:[],rec:[],imports:[],params:JSON.parse(JSON.stringify(DEF_PARAMS)),tasa:{v:0,fv:"",manual:false},log:[]}}
+function P(){return ST.params}
+function tasa(){return +(ST&&ST.tasa&&ST.tasa.v)||0}
+function toUSD(m,mon){m=+m||0;if(mon==="bs"){const t=tasa();return t>0?m/t:0}return m}
+function logA(t){ST.log=(ST.log||[]).concat({ts:Date.now(),t}).slice(-300)}
+
+/* ---------- conexión con el Apps Script ---------- */
+function api(action,payload){return fetch(API,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,payload})}).then(r=>r.json()).then(j=>{if(!j||j.ok===false)throw new Error((j&&j.error)||"Sin respuesta");return j.data!==undefined?j.data:j})}
+function apiRaw(action,payload){return fetch(API,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,payload})}).then(r=>r.json())}
+
+let SAVE_T=null,SAVING=false;
+function commit(){ST._t=Date.now();try{localStorage.setItem(LSK,JSON.stringify(ST))}catch(e){}if(SES&&!SES.demo){clearTimeout(SAVE_T);SAVE_T=setTimeout(push,1500)}render()}
+function push(){if(!SES||SES.demo)return;if(SAVING){SAVE_T=setTimeout(push,2000);return}SAVING=true;setSync("sync");
+  api("guardar",{vend:SYNC_NAME,fecha:iso(TODAY),at:new Date().toISOString(),disp:"Caja · "+(navigator.userAgent||"").slice(0,100),pedidos:[],cobros:[],visitas:[],state:JSON.stringify(ST)})
+   .then(()=>{SAVING=false;setSync("ok")}).catch(()=>{SAVING=false;setSync("err");SAVE_T=setTimeout(push,30000)})}
+let SYNC="";function setSync(s){SYNC=s;const e=$("#syncst");if(e)e.textContent=syncTxt()}
+function syncTxt(){return SES&&SES.demo?"Modo demostración · no se guarda":SYNC==="sync"?"☁️ Guardando…":SYNC==="err"?"☁️ Sin respaldo · reintentando":SYNC==="ok"?"☁️ Guardado en el Drive":"☁️ Conectado"}
+
+function login(pin){UI.busy=true;UI.err="";render();
+  apiRaw("admin",{pin}).then(j=>{const d=(j&&j.data&&typeof j.data==="object")?j.data:j;if(!d||d.ok===false||!d.estados){throw new Error((d&&d.error)||(j&&j.error)||"PIN incorrecto")}
+    SES={pin,demo:false};try{sessionStorage.setItem(LSK+"-pin",pin)}catch(e){}
+    SRC.vend={};Object.keys(d.estados||{}).forEach(v=>{try{SRC.vend[v]=JSON.parse(d.estados[v])}catch(e){}});
+    return loadRest()}).then(()=>{UI.busy=false;render()})
+   .catch(e=>{UI.busy=false;UI.err=String(e.message||e)==="Failed to fetch"?"Sin conexión con el Drive. Intenta de nuevo.":String(e.message||e);render()})}
+function loadRest(){SRC.err={};
+  const pD=api("datos").then(d=>{SRC.datos=d}).catch(e=>{SRC.err.datos=String(e.message||e)});
+  const pP=api("getEstado","Planta Meister").then(t=>{SRC.planta=t?JSON.parse(t):null}).catch(e=>{SRC.err.planta=String(e.message||e)});
+  const pC=api("getEstado",SYNC_NAME).then(t=>{const r=t?JSON.parse(t):null;const loc=localST();
+      ST=(r&&(!loc||(r._t||0)>=(loc._t||0)))?r:(loc||blankST());fixST();if(loc&&r&&(loc._t||0)>(r._t||0))push()})
+    .catch(e=>{SRC.err.caja=String(e.message||e);ST=localST()||blankST();fixST()});
+  const pT=api("getTasa").then(t=>{SRC.tasaDrive=t}).catch(()=>{});
+  return Promise.all([pD,pP,pC,pT]).then(()=>{const t=SRC.tasaDrive;if(t&&+t.v>0&&!(ST.tasa&&ST.tasa.manual)){ST.tasa={v:+t.v,fv:String(t.fv||""),manual:false,src:t.src||"BCV"}}
+    if(!P().corteCxc)P().corteCxc=iso(addD(TODAY,-7));SRC.at=new Date();setSync("ok")})}
+function localST(){try{return JSON.parse(localStorage.getItem(LSK)||"null")}catch(e){return null}}
+function fixST(){const b=blankST();Object.keys(b).forEach(k=>{if(ST[k]==null)ST[k]=b[k]});const p=ST.params;Object.keys(DEF_PARAMS).forEach(k=>{if(p[k]==null)p[k]=JSON.parse(JSON.stringify(DEF_PARAMS[k]))});
+  ["probable","pesimista","optimista"].forEach(k=>{if(!p.sc[k])p.sc[k]=Object.assign({},DEF_PARAMS.sc[k])})}
+function refresh(){if(!SES)return;if(SES.demo){toast("En demostración los datos son de ejemplo");return}UI.busy=true;render();
+  apiRaw("admin",{pin:SES.pin}).then(j=>{const d=(j&&j.data&&typeof j.data==="object")?j.data:j;if(d&&d.estados){SRC.vend={};Object.keys(d.estados).forEach(v=>{try{SRC.vend[v]=JSON.parse(d.estados[v])}catch(e){}})}return loadRest()})
+   .then(()=>{UI.busy=false;toast("Datos actualizados");render()}).catch(()=>{UI.busy=false;toast("No se pudo actualizar");render()})}
+
+/* ---------- lectura de fuentes ---------- */
+function vendStates(){return SRC.vend||{}}
+function appPayments(){const L=[];Object.entries(vendStates()).forEach(([v,st])=>(st.payments||[]).forEach(p=>L.push(Object.assign({vend:v},p))));return L}
+function paidByInvoice(){const m={};appPayments().forEach(p=>{if(p.ver==="rech")return;const k=(p.cod||"")+"|"+(p.facN||p.fac||"");m[k]=(m[k]||0)+(+p.monto||0)+(+p.ret||0)});return m}
+
+// CxC por factura
+function cxcList(){
+  if(P().cxcFuente==="import")return ST.movs.filter(m=>m.kind==="cxc").map(m=>({src:"import",cod:m.doc2||"",cli:m.contra,n:m.doc,venc:fromIso(m.fecha),saldo:toUSD(m.monto,m.mon),vend:""}));
+  const D=SRC.datos;if(!D||!D.SEED)return[];const paid=paidByInvoice();const seen=new Set();const L=[];
+  Object.entries(D.SEED).forEach(([v,cls])=>(cls||[]).forEach(c=>(c.facturas||[]).forEach(f=>{const k=c.cod+"|"+f.n;if(seen.has(k))return;seen.add(k);
+    const s=(+f.s||0)-(paid[k]||0);if(s<=0.009)return;L.push({src:"app",cod:c.cod,cli:c.nombre,n:f.n,emi:fromDmy(f.f),venc:fromDmy(f.v),saldo:s,vend:v})})));
+  return L}
+function invoiceSet(){const s=new Set();const D=SRC.datos;if(D&&D.SEED)Object.values(D.SEED).forEach(cls=>(cls||[]).forEach(c=>(c.facturas||[]).forEach(f=>s.add(String(f.n)))));return s}
+// pedidos de la app aún no facturados en el sistema
+function pedidosList(){const inv=invoiceSet();const corte=fromIso(P().corteCxc)||addD(TODAY,-7);const L=[];
+  Object.entries(vendStates()).forEach(([v,st])=>(st.orders||[]).forEach(o=>{const h=o.hist||{};if(h.cobrada||o.aprob==="rechazado"||o.aprob==="rech"||o._del)return;
+    const d=fromIso(o.date);if(!d||d<corte)return;if(o.fac&&inv.has(String(o.fac)))return;
+    const tot=(o.real&&o.real.tot!=null)?+o.real.tot:+o.tot||0;if(tot<=0)return;
+    L.push({vend:v,id:o.id,cod:o.cod,date:d,tot,aprob:o.aprob||"",fac:o.fac||"",desp:!!h.despachada})}));return L}
+// cobros registrados por verificar (caja en tránsito)
+function transitoList(){const lim=addD(TODAY,-30);return appPayments().filter(p=>p.ver==="pend"&&fromIso(p.date)&&fromIso(p.date)>=lim).map(p=>({vend:p.vend,cod:p.cod,fac:p.facN||p.fac,date:fromIso(p.date),monto:+p.monto||0,ref:p.ref||"",tp:p.tipo||p.met||""}))}
+// órdenes de compra de la planta
+function ocList(){const DB=SRC.planta;if(!DB||!DB.oc)return[];const provs=Object.assign({},...(((SRC.datos&&SRC.datos.PROV)||[]).map(p=>({[p.id]:p}))),DB.prov||{});
+  return Object.values(DB.oc).filter(o=>o&&!o._del&&(o.est==="env"||o.est==="rec")).map(o=>{const tot=(o.lines||[]).reduce((a,l)=>a+(+l.q||0)*(+l.p||0),0);
+    const base=o.est==="rec"&&o.rec?new Date(o.rec.ts):addD(new Date(o.env||o.ts),+(provs[o.prov]&&provs[o.prov].lead)||P().leadOC);
+    const pv=provs[o.prov];return{id:o.id,num:o.num||o.id,prov:(pv&&(pv.n||pv.nombre))||o.prov||"Proveedor",est:o.est,base:d0(base),pago:d0(addD(base,P().dpo)),tot,cat:o.cat}}).filter(o=>o.tot>0)}
+
+/* ---------- motor de proyección ---------- */
+const ROWS = [
+  ["sec","Entradas operativas"],
+  ["cxc","Cobranza de facturas (CxC)","in","auto"],
+  ["ped","Pedidos de la app por facturar","in","auto"],
+  ["tra","Cobros registrados por verificar","in","auto"],
+  ["oin","Otros cobros operativos","in"],
+  ["tin","Total entradas operativas","tot"],
+  ["sec","Salidas operativas"],
+  ["ocp","Proveedores · órdenes de la Planta","out","auto"],
+  ["cxp","Proveedores · CxP y otros","out"],
+  ["nom","Nómina","out"],
+  ["imp","Impuestos","out"],
+  ["gas","Servicios y gastos operativos","out"],
+  ["tout","Total salidas operativas","tot"],
+  ["fop","Flujo neto operativo","big"],
+  ["sec","Inversión"],
+  ["cap","CAPEX","out"],
+  ["sec","Financiamiento"],
+  ["fin","Préstamos y aportes","in"],
+  ["deu","Deuda, intereses y dividendos","out"],
+  ["var","Variación neta de caja","tot"],
+  ["ini","Saldo inicial","tot"],
+  ["fin_s","Saldo final","big"],
+  ["min","Caja mínima","min"],
+  ["hol","Holgura (+) / faltante (−)","tot"]
+];
+function rowOfCat(tipo,cat){if(tipo==="in"){if(cat==="Préstamos recibidos"||cat==="Aportes de capital")return"fin";return"oin"}
+  if(cat==="Proveedores")return"cxp";if(cat==="Nómina")return"nom";if(cat==="Impuestos")return"imp";if(cat==="CAPEX")return"cap";
+  if(cat==="Deuda (capital)"||cat==="Intereses"||cat==="Dividendos")return"deu";return"gas"}
+function recOccur(r){const out=[];const from=fromIso(r.desde)||W0,to=fromIso(r.hasta)||addD(W0,WEEKS*7-1);const end=addD(W0,WEEKS*7-1);
+  for(let d=new Date(Math.max(W0,from));d<=end&&d<=to;d=addD(d,1)){const dd=d.getDate(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    if(r.frec==="semanal"&&((d.getDay()+6)%7)+1===(+r.dia||5))out.push(new Date(d));
+    else if(r.frec==="quincenal"&&(dd===15||dd===last))out.push(new Date(d));
+    else if(r.frec==="mensual"&&dd===Math.min(+r.dia||1,last))out.push(new Date(d))}
+  return out.filter(d=>d>=TODAY)}
+
+function build(scName){const p=P(),sc=p.sc[scName]||p.sc.probable;const shift=sc.atraso||0;
+  const weeks=[...Array(WEEKS)].map((_,i)=>({i,ini:addD(W0,i*7),fin:addD(W0,i*7+6)}));
+  const R={},DET={};ROWS.forEach(r=>{if(r[0]!=="sec"){R[r[0]]=Array(WEEKS).fill(0);DET[r[0]]=[...Array(WEEKS)].map(()=>[])}});
+  const add=(k,w,amt,item)=>{if(w==null||!amt)return;R[k][w]+=amt;DET[k][w].push(Object.assign({monto:amt},item))};
+  const risk={incobrable:0,fuera:0,vencida:0,porBucket:[0,0,0,0],vigente:0};
+  // CxC
+  cxcList().forEach(f=>{const v=f.venc||TODAY;const dv=Math.floor((TODAY-d0(v))/DAY);const base={c:f.cli,doc:f.n,f:v,o:f.vend||"Excel"};
+    if(dv<=0){risk.vigente+=f.saldo;const d=addD(v,p.atraso+shift);const w=wIdx(d);const amt=f.saldo*sc.cobro/100;if(w==null)risk.fuera+=amt;else add("cxc",w,amt,Object.assign(base,{n:"Vence "+fdy(v)}));risk.incobrable+=f.saldo-amt;return}
+    risk.vencida+=f.saldo;const bi=p.buckets.findIndex(b=>dv<=b[0]);const b=p.buckets[bi<0?p.buckets.length-1:bi];risk.porBucket[bi<0?3:bi]+=f.saldo;
+    const rec=f.saldo*b[1]/100*sc.cobro/100;risk.incobrable+=f.saldo-rec;const sw=Math.round(shift/7);
+    const w1=Math.max(0,b[2]+sw),w2=Math.min(WEEKS-1,Math.max(w1,b[3]+sw));const n=w2-w1+1;
+    for(let w=w1;w<=w2;w++)add("cxc",w,rec/n,Object.assign({},base,{n:"Vencida "+dv+" d · "+b[1]+" % recuperable"}))});
+  // pedidos por facturar
+  pedidosList().forEach(o=>{const d=addD(o.date,p.diasCredito+p.atraso+shift);const amt=o.tot*sc.pedidos/100;const w=wIdx(d);
+    add("ped",w,amt,{c:o.cod,doc:o.id,f:d,o:o.vend,n:(o.aprob==="pendiente"?"Por aprobar · ":"")+(o.desp?"despachado":"pedido "+fd(o.date))})});
+  // tránsito
+  transitoList().forEach(t=>add("tra",0,t.monto,{c:t.cod,doc:t.fac,f:t.date,o:t.vend,n:(t.tp||"")+" "+(t.ref?"ref "+t.ref:"")}));
+  // OCs planta
+  ocList().forEach(o=>{if(p.ocModo==="sinrecibir"&&o.est==="rec")return;if(o.pago<TODAY)return; // supuesto: lo vencido ya se pagó
+    const w=wIdx(o.pago);add("ocp",w,-o.tot*sc.egresos/100,{c:o.prov,doc:o.num,f:o.pago,o:"Planta",n:(o.est==="rec"?"recibida ":"enviada ")+fd(o.base)})});
+  // movimientos manuales / importados
+  ST.movs.forEach(m=>{if(m.kind==="cxc")return;const d=fromIso(m.fecha);if(!d)return;if(m.estado==="real"&&d<TODAY)return; // lo real pasado ya está en bancos
+    const tipo=m.kind==="cxp"?"out":m.tipo;const cat=m.kind==="cxp"?"Proveedores":m.cat;const k=rowOfCat(tipo,cat);
+    let amt=toUSD(m.monto,m.mon);if(tipo==="out"){amt=-Math.abs(amt);if(k!=="deu")amt=amt*sc.egresos/100}else amt=Math.abs(amt);
+    const w=wIdx(d);add(k,w,amt,{c:m.contra,doc:m.doc,f:d,o:m.origen==="manual"?"Manual":m.origen,n:m.concepto+(d<W0?" · atrasado":"")+(m.estado==="est"?" · estimado":m.estado==="comp"?" · comprometido":"")})});
+  // recurrentes
+  ST.rec.forEach(r=>recOccur(r).forEach(d=>{const k=rowOfCat(r.tipo,r.cat);let amt=toUSD(r.monto,r.mon);if(r.tipo==="out"){amt=-Math.abs(amt);if(k!=="deu")amt=amt*sc.egresos/100}
+    add(k,wIdx(d),amt,{c:"",doc:"",f:d,o:"Recurrente",n:r.concepto+" ("+r.frec+")"})}));
+  // totales
+  const sum=(ks,i)=>ks.reduce((a,k)=>a+R[k][i],0);
+  const ini0=saldoInicial();
+  for(let i=0;i<WEEKS;i++){R.tin[i]=sum(["cxc","ped","tra","oin"],i);R.tout[i]=sum(["ocp","cxp","nom","imp","gas"],i);R.fop[i]=R.tin[i]+R.tout[i];
+    R["var"][i]=R.fop[i]+R.cap[i]+R.fin[i]+R.deu[i];R.ini[i]=i?R.fin_s[i-1]:ini0;R.fin_s[i]=R.ini[i]+R["var"][i];R.min[i]=+p.cajaMin||0;R.hol[i]=R.fin_s[i]-R.min[i]}
+  let minS=Infinity,minW=0,firstDef=null,firstMin=null;R.fin_s.forEach((v,i)=>{if(v<minS){minS=v;minW=i}if(v<0&&firstDef==null)firstDef=i;if(v<R.min[i]&&firstMin==null)firstMin=i});
+  return{weeks,R,DET,risk,minS,minW,firstDef,firstMin,need:Math.max(0,(+p.cajaMin||0)-minS),ini0}}
+function saldoInicial(){return ST.cuentas.filter(c=>!c.restr).reduce((a,c)=>a+toUSD(c.saldo,c.mon),0)}
+
+/* ---------- alertas y calidad de datos ---------- */
+function alerts(B){const A=[];const p=P();
+  if(B.firstDef!=null)A.push(["red","🔴",`Déficit de caja en la semana ${B.firstDef+1} (${fd(B.weeks[B.firstDef].ini)}–${fd(B.weeks[B.firstDef].fin)}). Saldo más bajo: ${money(B.minS)} en la semana ${B.minW+1}.`]);
+  else if(B.firstMin!=null)A.push(["amb","🟠",`La caja baja del mínimo (${money(p.cajaMin)}) en la semana ${B.firstMin+1}. Saldo más bajo: ${money(B.minS)} en la semana ${B.minW+1}.`]);
+  else A.push(["grn","🟢",`La caja se mantiene sobre el mínimo las 13 semanas. Saldo más bajo: ${money(B.minS)} (semana ${B.minW+1}).`]);
+  if(B.need>0)A.push(["amb","💵",`Necesidad de financiamiento para no bajar del mínimo: ${money(B.need)}.`]);
+  if(!ST.cuentas.length)A.push(["red","🏦","No hay saldos bancarios cargados: el saldo inicial está en cero. Cárgalos en Bancos."]);
+  else{const old=ST.cuentas.filter(c=>!c.fecha||(TODAY-fromIso(c.fecha))/DAY>7);if(old.length)A.push(["amb","🏦",`${old.length} cuenta(s) con saldo de hace más de 7 días. Actualízalas en Bancos.`])}
+  if(!tasa())A.push(["red","💱","No hay tasa BCV: los montos en Bs no se pueden convertir."]);
+  else if(ST.tasa.fv){const f=fromDmy(ST.tasa.fv)||fromIso(ST.tasa.fv);if(f&&(TODAY-f)/DAY>4)A.push(["amb","💱",`La tasa BCV es del ${ST.tasa.fv}.`])}
+  if(P().cxcFuente==="app"&&!SRC.datos)A.push(["amb","📄","No se pudo leer la CxC de la app de ventas."]);
+  if(B.risk.porBucket[3]>0)A.push(["amb","⏳",`CxC vencida a más de 90 días: ${money(B.risk.porBucket[3])}. Solo se proyecta el ${P().buckets[3][1]} %.`]);
+  const pa=pedidosList().filter(o=>o.aprob==="pendiente");if(pa.length)A.push(["blu","📦",`${pa.length} pedido(s) por aprobar en Oficina (${money(pa.reduce((a,o)=>a+o.tot,0))}).`]);
+  const tr=transitoList();if(tr.length)A.push(["blu","🔎",`${tr.length} cobro(s) registrados por los vendedores sin verificar contra el banco (${money(tr.reduce((a,t)=>a+t.monto,0))}).`]);
+  if(!ST.rec.some(r=>r.cat==="Nómina")&&!ST.movs.some(m=>m.cat==="Nómina"))A.push(["amb","👥","Falta cargar la nómina (recurrente o por Excel)."]);
+  if(!ST.movs.some(m=>m.kind==="cxp")&&!ST.movs.some(m=>m.cat==="Proveedores"))A.push(["amb","🧾","Falta la CxP del sistema (Profit). Solo se ven las órdenes de la Planta."]);
+  return A}
+
+/* ---------- vistas ---------- */
+function render(){const a=$("#app");
+  if(!SES){a.innerHTML=loginView();return}
+  if(!ST){a.innerHTML=`<div class="login"><div class="card">Cargando…</div></div>`;return}
+  const B=build(UI.sc);
+  const body=({res:resumenView,flujo:flujoView,ban:bancosView,mov:movsView,fue:fuentesView})[UI.tab](B);
+  a.innerHTML=(SES.demo?`<div class="demo">Modo demostración: datos de ejemplo. Entra con el PIN para ver los datos reales.</div>`:"")+
+   `<header class="top"><div class="brand"><div class="logo">M</div><div><h1>Meister Caja</h1><div class="sub" id="syncst">${syncTxt()}</div></div></div><div class="sp"></div>
+    <span class="seg noprint" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3)">${["usd","bs"].map(c=>`<button data-act="cur" data-v="${c}" class="${UI.cur===c?"on":""}" style="color:#fff">${c==="usd"?"USD":"Bs"}</button>`).join("")}</span>
+    <span class="sub">Tasa BCV ${tasa()?tasa().toLocaleString("es-VE",{maximumFractionDigits:2}):"—"}</span>
+    <button class="hbtn" data-act="refresh">${UI.busy?"…":"↻ Actualizar"}</button>
+    <a href="../">Ventas</a><a href="../planta/">Planta</a><button class="hbtn" data-act="logout">Salir</button></header>
+   <nav class="tabs">${[["res","Resumen"],["flujo","Flujo 13 semanas"],["ban","Bancos"],["mov","Pagos y cobros"],["fue","Fuentes y supuestos"]].map(([k,n])=>`<button data-act="tab" data-v="${k}" class="${UI.tab===k?"on":""}">${n}</button>`).join("")}</nav>
+   <main>${body}</main>`+(UI.modal?`<div class="modal" data-act="mbg"><div class="box">${UI.modal}</div></div>`:"")}
+
+function loginView(){return`<div class="login"><div class="card" style="text-align:center">
+  <div class="logo" style="width:54px;height:54px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;font-size:28px;margin:0 auto 10px">M</div>
+  <h2 style="margin:0 0 4px">Meister Caja</h2><div class="muted" style="margin-bottom:16px">Proyección de caja a 13 semanas · Gerencia y Finanzas</div>
+  <input id="pin" class="pinin mono" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
+  <div class="muted" style="margin-top:6px">PIN de administrador (6 dígitos)</div>
+  ${UI.err?`<div class="alert red" style="margin-top:10px"><span>⚠️</span><div>${esc(UI.err)}</div></div>`:""}
+  <button class="btn" style="width:100%;margin-top:12px" data-act="login" ${UI.busy?"disabled":""}>${UI.busy?"Conectando con el Drive…":"Entrar"}</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" data-act="demo">Ver demostración con datos de ejemplo</button>
+  <div class="muted" style="margin-top:14px"><a href="../">App de Ventas</a> · <a href="../planta/">App de Planta</a></div></div></div>`}
+
+function scSeg(){return`<span class="seg">${[["probable","Probable"],["pesimista","Pesimista"],["optimista","Optimista"]].map(([k,n])=>`<button data-act="sc" data-v="${k}" class="${UI.sc===k?"on":""}">${n}</button>`).join("")}</span>`}
+
+function resumenView(B){const p=P();const cx=cxcList();const tot=cx.reduce((a,f)=>a+f.saldo,0);const s4=B.R.fin_s[3],s8=B.R.fin_s[7],s13=B.R.fin_s[12];
+  const k=(l,v,s,cls)=>`<div class="kpi ${cls||""}"><div class="l">${l}</div><div class="v num">${v}</div>${s?`<div class="s">${s}</div>`:""}</div>`;
+  const cls=v=>v<0?"bad":v<p.cajaMin?"warn":"ok";
+  const restr=ST.cuentas.filter(c=>c.restr).reduce((a,c)=>a+toUSD(c.saldo,c.mon),0);
+  return`<div class="row noprint" style="margin-bottom:12px"><div class="nf">${scSeg()}</div><div class="muted">Escenario ${UI.sc}: cobro ${p.sc[UI.sc].cobro} %, atraso ${p.sc[UI.sc].atraso>0?"+":""}${p.sc[UI.sc].atraso} d, pedidos ${p.sc[UI.sc].pedidos} %, egresos ${p.sc[UI.sc].egresos} %.</div></div>
+  <div class="kpis">
+   ${k("Caja disponible hoy",money(B.ini0),`${ST.cuentas.filter(c=>!c.restr).length} cuenta(s)${restr?" · "+money(restr)+" restringido":""}`,B.ini0>0?"":"bad")}
+   ${k("En 30 días (sem. 4)",money(s4),fd(B.weeks[3].fin),cls(s4))}
+   ${k("En 60 días (sem. 8)",money(s8),fd(B.weeks[7].fin),cls(s8))}
+   ${k("En 90 días (sem. 13)",money(s13),fd(B.weeks[12].fin),cls(s13))}
+   ${k("Saldo más bajo",money(B.minS),"Semana "+(B.minW+1)+" · "+fd(B.weeks[B.minW].ini),cls(B.minS))}
+   ${k("Financiamiento necesario",money(B.need),"para no bajar de "+money(p.cajaMin),B.need>0?"warn":"ok")}
+  </div>
+  <div class="grid2"><div class="card"><h3>Saldo final por semana<span class="sp"></span><span class="legend"><span><i style="background:#245f9e"></i>Saldo</span><span><i style="background:#b3261e"></i>Mínimo</span></span></h3>${chart(B)}</div>
+   <div class="card"><h3>Alertas</h3>${alerts(B).map(([c,i,t])=>`<div class="alert ${c}"><span>${i}</span><div>${t}</div></div>`).join("")}</div></div>
+  <div class="grid2"><div class="card"><h3>Cuentas por cobrar</h3>${cxcAging(B,tot,cx)}</div>
+   <div class="card"><h3>Próximas 4 semanas</h3><div class="tblw"><table><tr><th class="l">Semana</th><th>Entradas</th><th>Salidas</th><th>Saldo final</th></tr>
+    ${B.weeks.slice(0,4).map((w,i)=>`<tr><td>S${i+1} · ${fd(w.ini)}–${fd(w.fin)}</td><td class="num">${money(B.R.tin[i]+B.R.fin[i])}</td><td class="num">${money(B.R.tout[i]+B.R.cap[i]+B.R.deu[i])}</td><td class="num ${B.R.fin_s[i]<0?"neg":""}">${money(B.R.fin_s[i])}</td></tr>`).join("")}</table></div>
+    <div class="muted" style="margin-top:8px">Preguntas rápidas: ¿qué pasa si la cobranza se atrasa 15 días? → escenario Pesimista. Ajusta los supuestos en "Fuentes y supuestos".</div></div></div>`}
+
+function cxcAging(B,tot,cx){const r=B.risk;const P_=P();const rows=[["Por vencer",r.vigente],["Vencida 1–30 d",r.porBucket[0]],["Vencida 31–60 d",r.porBucket[1]],["Vencida 61–90 d",r.porBucket[2]],["Vencida +90 d",r.porBucket[3]]];
+  return`<div class="tblw"><table><tr><th class="l">Antigüedad</th><th>Saldo</th><th>%</th><th>Se proyecta cobrar</th></tr>${rows.map((x,i)=>`<tr><td>${x[0]}</td><td class="num">${money(x[1])}</td><td class="num">${tot?Math.round(x[1]/tot*100):0} %</td><td class="num">${i===0?"100 %":P_.buckets[i-1][1]+" %"}</td></tr>`).join("")}
+   <tr class="tot"><td>Total CxC (${cx.length} facturas)</td><td class="num">${money(tot)}</td><td></td><td></td></tr></table></div>
+   <div class="muted" style="margin-top:6px">Fuente: ${P_.cxcFuente==="app"?"maestro de facturas de la app de ventas (sistema actual), menos los cobros registrados en la app":"Excel importado"}. No se proyecta: ${money(r.incobrable)} (riesgo) · fuera de las 13 semanas: ${money(r.fuera)}.</div>`}
+
+function chart(B){const W=640,H=230,pl=58,pr=10,pt=12,pb=28;const v=B.R.fin_s,mn=B.R.min[0];const lo=Math.min(0,...v,mn),hi=Math.max(...v,mn,1);const rg=(hi-lo)||1;
+  const y=x=>pt+(hi-x)/rg*(H-pt-pb);const bw=(W-pl-pr)/WEEKS;let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo final por semana">`;
+  for(let g=0;g<=4;g++){const val=lo+rg*g/4;const yy=y(val);s+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#eee"/><text x="${pl-6}" y="${yy+4}" text-anchor="end" font-size="10" fill="#6d6863">${money(val,{k:1})}</text>`}
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="#bbb"/>`;
+  v.forEach((x,i)=>{const x0=pl+i*bw+bw*.18,w=bw*.64;const y0=y(Math.max(0,x)),y1=y(Math.min(0,x));s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${Math.max(1,y1-y0)}" rx="3" fill="${x<0?"#b3261e":x<mn?"#d98a00":"#245f9e"}"><title>Semana ${i+1}: ${money(x)}</title></rect><text x="${x0+w/2}" y="${H-10}" text-anchor="middle" font-size="10" fill="#6d6863">S${i+1}</text>`});
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(mn)}" y2="${y(mn)}" stroke="#b3261e" stroke-dasharray="5 4" stroke-width="1.5"/>`;return s+"</svg>"}
+
+function flujoView(B){const cell=(k,i,v)=>{const det=B.DET[k]&&B.DET[k][i]&&B.DET[k][i].length;return`<td class="num ${v<-0.5?"neg":""} ${Math.abs(v)<0.5?"zero":""} ${det?"clk":""}" ${det?`data-act="det" data-k="${k}" data-i="${i}"`:""}>${Math.abs(v)<0.5?"–":money(v)}</td>`};
+  const tot13=k=>B.R[k].reduce((a,b)=>a+b,0);
+  return`<div class="row noprint" style="margin-bottom:12px"><div class="nf">${scSeg()}</div><div class="muted">Método directo. Toca una cifra para ver de dónde sale. Las filas <span class="pill auto">auto</span> se llenan solas desde Ventas y Planta.</div><div class="nf"><button class="btn sec sm" data-act="csv">⬇️ Exportar CSV</button> <button class="btn ghost sm" data-act="print">🖨️ Imprimir</button></div></div>
+  <div class="tblw"><table><tr><th>Concepto</th>${B.weeks.map((w,i)=>`<th>S${i+1}<div class="muted" style="font-weight:400">${fd(w.ini)}</div></th>`).join("")}<th>13 semanas</th></tr>
+  ${ROWS.map(r=>{if(r[0]==="sec")return`<tr class="sec"><td colspan="${WEEKS+2}">${r[1]}</td></tr>`;const k=r[0],cls=r[2]==="tot"?"tot":r[2]==="big"?"big":r[2]==="min"?"min":"";
+    const t=["ini","fin_s","min","hol"].includes(k)?(k==="ini"?B.R.ini[0]:B.R[k][WEEKS-1]):tot13(k);
+    return`<tr class="${cls}"><td>${r[1]} ${r[3]==="auto"?'<span class="pill auto">auto</span>':""}</td>${B.R[k].map((v,i)=>cell(k,i,v)).join("")}<td class="num ${t<0?"neg":""}">${money(t)}</td></tr>`}).join("")}
+  </table></div><div class="muted" style="margin-top:8px">Montos en ${UI.cur==="usd"?"USD":"Bs a la tasa BCV de hoy"}. Lo registrado como <b>real</b> con fecha pasada se asume ya reflejado en el saldo bancario.</div>`}
+
+function detModal(k,i){const B=build(UI.sc);const L=(B.DET[k][i]||[]).slice().sort((a,b)=>Math.abs(b.monto)-Math.abs(a.monto));const r=ROWS.find(x=>x[0]===k);const w=B.weeks[i];
+  UI.modal=`<h3>${esc(r[1])} · Semana ${i+1} (${fd(w.ini)}–${fd(w.fin)})</h3><div class="muted" style="margin-bottom:8px">${L.length} registro(s) · total ${money(L.reduce((a,x)=>a+x.monto,0))}</div>
+   <div class="tblw" style="max-height:60vh"><table><tr><th class="l">Contraparte</th><th class="l">Documento</th><th class="l">Fecha</th><th class="l">Detalle</th><th class="l">Origen</th><th>Monto</th></tr>
+   ${L.slice(0,400).map(x=>`<tr><td>${esc(x.c||"—")}</td><td class="l mono">${esc(x.doc||"")}</td><td class="l">${fdy(x.f)}</td><td class="l">${esc(x.n||"")}</td><td class="l">${esc(x.o||"")}</td><td class="num ${x.monto<0?"neg":""}">${money(x.monto,{dec:1})}</td></tr>`).join("")}</table></div>
+   ${L.length>400?`<div class="muted">Se muestran 400 de ${L.length}.</div>`:""}<div style="text-align:right;margin-top:12px"><button class="btn ghost" data-act="mclose">Cerrar</button></div>`;render()}
+
+function bancosView(){const c=ST.cuentas;const tot=c.filter(x=>!x.restr).reduce((a,x)=>a+toUSD(x.saldo,x.mon),0);
+  return`<div class="card"><h3>Saldos bancarios y caja<span class="sp"></span><button class="btn sm" data-act="cta">＋ Cuenta</button></h3>
+   <div class="muted" style="margin-bottom:10px">El saldo inicial de la proyección es la suma de las cuentas <b>no restringidas</b>. Actualiza los saldos cada lunes (o diario) con el extracto o con Profit.</div>
+   ${c.length?`<div class="tblw"><table><tr><th class="l">Cuenta</th><th class="l">Banco</th><th class="l">Moneda</th><th>Saldo</th><th>En USD</th><th class="l">Al</th><th class="l">Uso</th><th></th></tr>
+   ${c.map(x=>`<tr><td>${esc(x.nombre)}</td><td class="l">${esc(x.banco||"")}</td><td class="l">${x.mon==="bs"?"Bs":"USD"}</td><td class="num">${(+x.saldo).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="num">${money(toUSD(x.saldo,x.mon))}</td>
+     <td class="l">${x.fecha?fdy(fromIso(x.fecha)):"—"} ${x.fecha&&(TODAY-fromIso(x.fecha))/DAY>7?'<span class="pill amb">vieja</span>':""}</td><td class="l">${x.restr?'<span class="pill red">Restringida</span>':'<span class="pill grn">Disponible</span>'}</td><td><button class="btn ghost sm" data-act="cta" data-id="${x.id}">Editar</button></td></tr>`).join("")}
+   <tr class="big"><td colspan="4">Caja disponible</td><td class="num">${money(tot)}</td><td colspan="3"></td></tr></table></div>`:`<div class="alert amb"><span>🏦</span><div>Aún no hay cuentas. Agrega cada cuenta bancaria, la caja chica y las cuentas en divisas.</div></div>`}</div>
+  <div class="card"><h3>Tasa BCV</h3><div class="row"><div><label class="f">Bs por USD</label><input id="tasa_v" value="${tasa()||""}" inputmode="decimal"></div><div><label class="f">Fecha valor</label><input id="tasa_f" value="${esc(ST.tasa.fv||"")}"></div><div class="nf" style="align-self:flex-end"><button class="btn sec" data-act="tasa">Guardar tasa</button></div></div>
+   <div class="muted" style="margin-top:6px">${ST.tasa.manual?"Cargada a mano.":"Se toma sola del respaldo de la app de ventas (tarea BCV de lunes a viernes)."}</div></div>`}
+
+function ctaModal(id){const x=ST.cuentas.find(c=>c.id===id)||{id:"",nombre:"",banco:"",mon:"bs",saldo:"",restr:false,fecha:iso(TODAY)};
+  UI.modal=`<h3>${id?"Editar cuenta":"Nueva cuenta"}</h3><input type="hidden" id="c_id" value="${x.id}">
+   <label class="f">Nombre (ej. Banesco corriente Bs, Zelle, Caja chica)</label><input id="c_n" value="${esc(x.nombre)}">
+   <div class="row"><div><label class="f">Banco</label><input id="c_b" value="${esc(x.banco||"")}"></div><div><label class="f">Moneda</label><select id="c_m"><option value="bs" ${x.mon==="bs"?"selected":""}>Bs</option><option value="usd" ${x.mon==="usd"?"selected":""}>USD</option></select></div></div>
+   <div class="row"><div><label class="f">Saldo</label><input id="c_s" value="${x.saldo}" inputmode="decimal"></div><div><label class="f">Saldo al</label><input id="c_f" type="date" value="${x.fecha||iso(TODAY)}"></div></div>
+   <label class="f"><input type="checkbox" id="c_r" ${x.restr?"checked":""}> Restringida (no se puede usar para pagar: garantías, embargos, fondos comprometidos)</label>
+   <div class="row" style="margin-top:14px">${id?`<button class="btn ghost nf" data-act="ctadel" data-id="${id}">Eliminar</button>`:""}<span></span><button class="btn ghost nf" data-act="mclose">Cancelar</button><button class="btn nf" data-act="ctasave">Guardar</button></div>`;render()}
+
+function movsView(){const q=norm(UI.filt);const L=ST.movs.filter(m=>!q||norm([m.concepto,m.contra,m.doc,m.cat,m.origen].join(" ")).includes(q)).sort((a,b)=>(a.fecha||"").localeCompare(b.fecha||""));
+  const kindN=m=>m.kind==="cxc"?"Factura por cobrar":m.kind==="cxp"?"Factura por pagar":m.tipo==="in"?"Ingreso":"Egreso";
+  return`<div class="grid2"><div class="card"><h3>Importar desde Excel o CSV (Profit, banco, nómina)</h3>
+   <div class="muted">Una fila por pago o cobro. Columnas: <b>Tipo</b> (Ingreso, Egreso, CxC, CxP), <b>Categoría</b>, <b>Concepto</b>, <b>Contraparte</b>, <b>Documento</b>, <b>Fecha</b> (vencimiento o fecha programada), <b>Monto</b>, <b>Moneda</b> (USD o Bs), <b>Estado</b> (Real, Comprometido, Estimado). Si vuelves a subir un archivo con el mismo nombre, reemplaza al anterior.</div>
+   <div class="row" style="margin-top:10px"><div><input type="file" id="imp_f" accept=".xlsx,.xls,.csv"></div><div class="nf"><button class="btn sec sm" data-act="tpl">⬇️ Plantilla</button></div></div>
+   ${ST.imports.length?`<div style="margin-top:10px">${ST.imports.map(x=>`<div class="src" style="grid-template-columns:1fr auto auto"><div><b>${esc(x.name)}</b><div class="muted">${x.n} filas · ${new Date(x.at).toLocaleString("es-VE")}</div></div><span class="pill">${x.n}</span><button class="btn ghost sm" data-act="impdel" data-v="${esc(x.name)}">Quitar</button></div>`).join("")}</div>`:""}</div>
+  <div class="card"><h3>Pagos recurrentes<span class="sp"></span><button class="btn sm" data-act="rec">＋ Recurrente</button></h3><div class="muted" style="margin-bottom:8px">Nómina, alquiler, servicios, cuotas de préstamos: se repiten solos en la proyección.</div>
+   ${ST.rec.length?`<div class="tblw"><table><tr><th class="l">Concepto</th><th class="l">Categoría</th><th class="l">Frecuencia</th><th>Monto</th><th></th></tr>${ST.rec.map(r=>`<tr><td>${esc(r.concepto)}</td><td class="l">${esc(r.cat)}</td><td class="l">${r.frec}${r.frec==="mensual"?" · día "+r.dia:r.frec==="semanal"?" · "+["","lun","mar","mié","jue","vie","sáb","dom"][+r.dia||5]:" · 15 y último"}</td><td class="num ${r.tipo==="out"?"neg":""}">${r.tipo==="out"?"−":""}${r.mon==="bs"?"Bs ":"$ "}${(+r.monto).toLocaleString("es-VE")}</td><td><button class="btn ghost sm" data-act="rec" data-id="${r.id}">Editar</button></td></tr>`).join("")}</table></div>`:`<div class="alert amb"><span>👥</span><div>Agrega al menos la nómina quincenal.</div></div>`}</div></div>
+  <div class="card"><h3>Pagos y cobros cargados (${ST.movs.length})<span class="sp"></span><input style="max-width:240px" id="filt" placeholder="Buscar…" value="${esc(UI.filt)}"><button class="btn sm" data-act="mov">＋ Agregar</button></h3>
+   ${L.length?`<div class="tblw" style="max-height:60vh"><table><tr><th class="l">Fecha</th><th class="l">Tipo</th><th class="l">Categoría</th><th class="l">Concepto</th><th class="l">Contraparte</th><th class="l">Doc.</th><th>Monto</th><th class="l">Estado</th><th class="l">Origen</th><th></th></tr>
+   ${L.slice(0,500).map(m=>`<tr><td class="l">${fdy(fromIso(m.fecha))}</td><td class="l">${kindN(m)}</td><td class="l">${esc(m.cat||"")}</td><td class="l">${esc(m.concepto)}</td><td class="l">${esc(m.contra||"")}</td><td class="l mono">${esc(m.doc||"")}</td><td class="num ${(m.tipo==="out"||m.kind==="cxp")?"neg":""}">${(m.tipo==="out"||m.kind==="cxp")?"−":""}${m.mon==="bs"?"Bs ":"$ "}${(+m.monto).toLocaleString("es-VE",{maximumFractionDigits:2})}</td><td class="l"><span class="pill ${m.estado==="real"?"grn":m.estado==="comp"?"":"amb"}">${{real:"Real",comp:"Comprometido",est:"Estimado"}[m.estado]||m.estado}</span></td><td class="l muted">${esc(m.origen==="manual"?"Manual":m.origen)}</td><td>${m.origen==="manual"?`<button class="btn ghost sm" data-act="mov" data-id="${m.id}">Editar</button>`:""}</td></tr>`).join("")}</table></div>`:`<div class="muted">Sin registros. Agrega a mano o importa el exporte de Profit.</div>`}</div>`}
+
+function catOpts(tipo,sel){return(tipo==="in"?CATS_IN:CATS_OUT).map(c=>`<option ${c===sel?"selected":""}>${c}</option>`).join("")}
+function movModal(id){const m=ST.movs.find(x=>x.id===id)||{id:"",tipo:"out",cat:"Proveedores",concepto:"",contra:"",doc:"",fecha:iso(TODAY),monto:"",mon:"usd",estado:"comp"};
+  UI.modal=`<h3>${id?"Editar":"Nuevo"} pago o cobro</h3><input type="hidden" id="m_id" value="${m.id}">
+   <div class="row"><div><label class="f">Tipo</label><select id="m_t" data-act="mtipo"><option value="out" ${m.tipo==="out"?"selected":""}>Egreso (pago)</option><option value="in" ${m.tipo==="in"?"selected":""}>Ingreso (cobro)</option></select></div><div><label class="f">Categoría</label><select id="m_c">${catOpts(m.tipo,m.cat)}</select></div></div>
+   <label class="f">Concepto</label><input id="m_n" value="${esc(m.concepto)}">
+   <div class="row"><div><label class="f">Contraparte (cliente, proveedor, banco)</label><input id="m_p" value="${esc(m.contra||"")}"></div><div><label class="f">Documento</label><input id="m_d" value="${esc(m.doc||"")}"></div></div>
+   <div class="row"><div><label class="f">Fecha de pago / cobro</label><input id="m_f" type="date" value="${m.fecha}"></div><div><label class="f">Monto</label><input id="m_m" value="${m.monto}" inputmode="decimal"></div><div><label class="f">Moneda</label><select id="m_mo"><option value="usd" ${m.mon==="usd"?"selected":""}>USD</option><option value="bs" ${m.mon==="bs"?"selected":""}>Bs</option></select></div></div>
+   <label class="f">Estado</label><select id="m_e"><option value="comp" ${m.estado==="comp"?"selected":""}>Comprometido (hay factura, contrato u orden)</option><option value="est" ${m.estado==="est"?"selected":""}>Estimado (aún no hay documento)</option><option value="real" ${m.estado==="real"?"selected":""}>Real (ya ocurrió)</option></select>
+   <div class="row" style="margin-top:14px">${id?`<button class="btn ghost nf" data-act="movdel" data-id="${id}">Eliminar</button>`:""}<span></span><button class="btn ghost nf" data-act="mclose">Cancelar</button><button class="btn nf" data-act="movsave">Guardar</button></div>`;render()}
+function recModal(id){const r=ST.rec.find(x=>x.id===id)||{id:"",tipo:"out",cat:"Nómina",concepto:"Nómina quincenal",monto:"",mon:"bs",frec:"quincenal",dia:15,desde:"",hasta:""};
+  UI.modal=`<h3>${id?"Editar":"Nuevo"} pago recurrente</h3><input type="hidden" id="r_id" value="${r.id}">
+   <div class="row"><div><label class="f">Tipo</label><select id="m_t" data-act="mtipo"><option value="out" ${r.tipo==="out"?"selected":""}>Egreso</option><option value="in" ${r.tipo==="in"?"selected":""}>Ingreso</option></select></div><div><label class="f">Categoría</label><select id="m_c">${catOpts(r.tipo,r.cat)}</select></div></div>
+   <label class="f">Concepto</label><input id="r_n" value="${esc(r.concepto)}">
+   <div class="row"><div><label class="f">Monto por vez</label><input id="r_m" value="${r.monto}" inputmode="decimal"></div><div><label class="f">Moneda</label><select id="r_mo"><option value="bs" ${r.mon==="bs"?"selected":""}>Bs</option><option value="usd" ${r.mon==="usd"?"selected":""}>USD</option></select></div></div>
+   <div class="row"><div><label class="f">Frecuencia</label><select id="r_f"><option value="quincenal" ${r.frec==="quincenal"?"selected":""}>Quincenal (15 y último)</option><option value="mensual" ${r.frec==="mensual"?"selected":""}>Mensual</option><option value="semanal" ${r.frec==="semanal"?"selected":""}>Semanal</option></select></div><div><label class="f">Día (mensual: 1–31 · semanal: 1=lun…7=dom)</label><input id="r_d" value="${r.dia}" inputmode="numeric"></div></div>
+   <div class="row"><div><label class="f">Desde (opcional)</label><input id="r_de" type="date" value="${r.desde||""}"></div><div><label class="f">Hasta (opcional)</label><input id="r_ha" type="date" value="${r.hasta||""}"></div></div>
+   <div class="muted" style="margin-top:6px">Montos en Bs se convierten con la tasa de hoy. Si la nómina se ajusta por inflación, carga el monto esperado en USD.</div>
+   <div class="row" style="margin-top:14px">${id?`<button class="btn ghost nf" data-act="recdel" data-id="${id}">Eliminar</button>`:""}<span></span><button class="btn ghost nf" data-act="mclose">Cancelar</button><button class="btn nf" data-act="recsave">Guardar</button></div>`;render()}
+
+function fuentesView(B){const p=P();const cx=cxcList(),pe=pedidosList(),tr=transitoList(),oc=ocList();const nv=Object.keys(vendStates()).length;
+  const src=(st,t,d,r)=>`<div class="src"><span class="dot ${st}"></span><div><b>${t}</b><div class="muted">${d}</div></div><div class="muted" style="text-align:right">${r||""}</div></div>`;
+  const plantaAt=SRC.planta&&SRC.planta.cfg&&SRC.planta.cfg._t?new Date(SRC.planta.cfg._t):null;
+  const sci=(k,n)=>`<tr><td>${n}</td>${["atraso","cobro","pedidos","egresos"].map(f=>`<td><input style="width:80px;text-align:right" data-sc="${k}" data-f="${f}" value="${p.sc[k][f]}" inputmode="numeric"></td>`).join("")}</tr>`;
+  return`<div class="grid2"><div class="card"><h3>Fuentes de información</h3>
+   ${src(SRC.datos?"ok":"bad","CxC del sistema (vía app de ventas)",SRC.datos?`${cx.length} facturas con saldo · ${money(cx.reduce((a,f)=>a+f.saldo,0))}`:"No disponible"+(SRC.err.datos?" · "+esc(SRC.err.datos):""),"Responsable: Neysi · Oficina")}
+   ${src(nv?"ok":"bad","Pedidos y cobros de la app de ventas",`${nv} vendedores · ${pe.length} pedidos por facturar (${money(pe.reduce((a,o)=>a+o.tot,0))}) · ${tr.length} cobros por verificar`,"Vendedores · Oficina")}
+   ${src(SRC.planta?"ok":"warn","Órdenes de compra de la Planta",SRC.planta?`${oc.length} órdenes enviadas o recibidas · ${money(oc.reduce((a,o)=>a+o.tot,0))}`:"No disponible","Compras · "+(plantaAt?fdy(plantaAt):""))}
+   ${src(ST.cuentas.length?(ST.cuentas.some(c=>!c.fecha||(TODAY-fromIso(c.fecha))/DAY>7)?"warn":"ok"):"bad","Saldos bancarios",ST.cuentas.length?`${ST.cuentas.length} cuentas`:"Sin cargar","Tesorería")}
+   ${src(ST.movs.some(m=>m.kind==="cxp"||m.cat==="Proveedores")?"ok":"off","CxP del sistema (Profit)",ST.movs.filter(m=>m.kind==="cxp").length+" facturas importadas","José Montesinos · Excel")}
+   ${src(ST.rec.some(r=>r.cat==="Nómina")||ST.movs.some(m=>m.cat==="Nómina")?"ok":"off","Nómina","Recurrente o Excel","RR. HH.")}
+   ${src(tasa()?"ok":"bad","Tasa BCV",tasa()?tasa().toLocaleString("es-VE")+" Bs/USD · "+esc(ST.tasa.fv||""):"Sin tasa","Automática")}
+  </div>
+  <div class="card"><h3>Supuestos de la proyección</h3><div class="muted" style="margin-bottom:6px">Son supuestos, no datos: valídalos con Gustavo y Neysi. Cada cambio queda guardado para todos.</div>
+   <div class="row"><div><label class="f">Caja mínima operativa (USD)</label><input data-p="cajaMin" value="${p.cajaMin}" inputmode="numeric"></div><div><label class="f">Días de crédito al facturar un pedido</label><input data-p="diasCredito" value="${p.diasCredito}" inputmode="numeric"></div></div>
+   <div class="row"><div><label class="f">Atraso promedio sobre el vencimiento (días)</label><input data-p="atraso" value="${p.atraso}" inputmode="numeric"></div><div><label class="f">Días de pago a proveedores</label><input data-p="dpo" value="${p.dpo}" inputmode="numeric"></div></div>
+   <div class="row"><div><label class="f">Maestro de CxC actualizado al</label><input type="date" data-p="corteCxc" value="${p.corteCxc||""}"></div><div><label class="f">Fuente de la CxC</label><select data-p="cxcFuente"><option value="app" ${p.cxcFuente==="app"?"selected":""}>App de ventas (sistema actual)</option><option value="import" ${p.cxcFuente==="import"?"selected":""}>Excel importado (Profit)</option></select></div></div>
+   <label class="f">Órdenes de compra de la Planta</label><select data-p="ocModo"><option value="todas" ${p.ocModo==="todas"?"selected":""}>Todas (no hay CxP de Profit cargada)</option><option value="sinrecibir" ${p.ocModo==="sinrecibir"?"selected":""}>Solo las no recibidas (las recibidas ya vienen en la CxP de Profit)</option></select>
+  </div></div>
+  <div class="grid2"><div class="card"><h3>Cobranza de facturas vencidas</h3><div class="tblw"><table><tr><th class="l">Vencida hasta</th><th>% que se cobra</th><th>Desde semana</th><th>Hasta semana</th></tr>
+   ${p.buckets.map((b,i)=>`<tr><td>${i===3?"más de 90 días":b[0]+" días"}</td>${[1,2,3].map(j=>`<td><input style="width:70px;text-align:right" data-b="${i}" data-j="${j}" value="${j>1?b[j]+1:b[j]}" inputmode="numeric"></td>`).join("")}</tr>`).join("")}</table></div>
+   <div class="muted" style="margin-top:6px">Lo que no se cobra queda como riesgo y no entra a la caja. Las facturas por vencer se cobran en su vencimiento + el atraso promedio.</div></div>
+  <div class="card"><h3>Escenarios</h3><div class="tblw"><table><tr><th class="l">Escenario</th><th>Atraso extra (días)</th><th>% de la CxC cobrada</th><th>% de pedidos</th><th>% de egresos</th></tr>${sci("probable","Probable")}${sci("pesimista","Pesimista")}${sci("optimista","Optimista")}</table></div>
+   <div class="muted" style="margin-top:6px">Ejemplo: "¿qué pasa si las cobranzas se retrasan 15 días?" = atraso extra 15.</div></div></div>
+  <div class="card"><h3>Reglas que aplica Meister Caja</h3><div class="muted" style="line-height:1.7">
+   • Una venta no es caja hasta que se cobra: la CxC se proyecta por vencimiento, atraso y antigüedad.<br>
+   • Un pedido de la app solo cuenta si es posterior al corte del maestro de CxC y su número no aparece ya como factura (evita contarlo dos veces).<br>
+   • Los cobros que los vendedores registraron y la oficina no ha verificado entran en la semana 1 como "en tránsito". Los verificados ya están en el banco.<br>
+   • Las órdenes de compra de la Planta se pagan a la recepción + días de pago a proveedores. Las que ya debieron pagarse se asumen pagadas.<br>
+   • Lo registrado como real con fecha pasada no se proyecta (ya está en el saldo bancario). Las transferencias entre cuentas propias no se cargan.<br>
+   • Los pagos comprometidos o estimados ya vencidos se mueven a la semana 1.</div></div>
+  <div class="card"><h3>Bitácora</h3><div class="muted">${(ST.log||[]).slice(-12).reverse().map(l=>`${new Date(l.ts).toLocaleString("es-VE")} · ${esc(l.t)}`).join("<br>")||"Sin cambios aún."}</div></div>`}
+
+/* ---------- importación ---------- */
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=ok;s.onerror=()=>ko(new Error("No se pudo cargar el lector de Excel"));document.head.appendChild(s)})}
+const HMAP={tipo:["tipo"],cat:["categoria","rubro","clasificacion"],concepto:["concepto","descripcion","detalle"],contra:["contraparte","cliente","proveedor","beneficiario","razon social","nombre"],doc:["documento","factura","numero","nro","n°","doc"],fecha:["fecha de vencimiento","vencimiento","fecha programada","fecha de pago","fecha"],monto:["saldo","monto","importe","total"],mon:["moneda","divisa"],estado:["estado","status"]};
+function mapHeaders(h){const n=h.map(norm);const m={};Object.entries(HMAP).forEach(([k,al])=>{for(const a of al){const i=n.findIndex(x=>x===a);if(i>-1){m[k]=i;return}}for(const a of al){const i=n.findIndex(x=>x.includes(a));if(i>-1&&!Object.values(m).includes(i)){m[k]=i;return}}});return m}
+function cellDate(v){if(v instanceof Date)return d0(v);if(typeof v==="number"&&v>20000&&v<80000)return d0(new Date(Math.round((v-25569)*DAY)+new Date().getTimezoneOffset()*6e4));return fromDmy(v)}
+function parseCSV(t){t=t.replace(/^\ufeff/,"");const first=t.split(/\r?\n/)[0]||"";const sep=(first.split(";").length>=first.split(",").length)?";":(first.includes("\t")?"\t":",");
+  const rows=[];let row=[],cur="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch;continue}
+    if(ch==='"')q=true;else if(ch===sep){row.push(cur);cur=""}else if(ch==="\n"){row.push(cur.replace(/\r$/,""));rows.push(row);row=[];cur=""}else cur+=ch}
+  if(cur||row.length){row.push(cur.replace(/\r$/,""));rows.push(row)}return rows}
+function fileRows(file){if(/\.(csv|txt)$/i.test(file.name))return file.text().then(parseCSV);
+  return loadXLSX().then(()=>file.arrayBuffer()).then(buf=>{const wb=XLSX.read(buf,{type:"array",cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:""})})}
+function importFile(file){fileRows(file).then(rows=>{
+  let hi=rows.findIndex(r=>{const m=mapHeaders(r.map(String));return m.monto!=null&&m.fecha!=null});if(hi<0){toast("No encontré columnas de Fecha y Monto");return}
+  const m=mapHeaders(rows[hi].map(String));const out=[],errs=[];
+  rows.slice(hi+1).forEach((r,ix)=>{if(!r.some(x=>String(x).trim()))return;const g=k=>m[k]!=null?r[m[k]]:"";
+    const monto=parseNum(g("monto"));const f=cellDate(g("fecha"));if(!isFinite(monto)||!f){errs.push(hi+ix+2);return}
+    const t=norm(g("tipo"));let kind="",tipo="out";if(/cxc|cobrar/.test(t)){kind="cxc";tipo="in"}else if(/cxp|pagar/.test(t)){kind="cxp";tipo="out"}else if(/ingreso|cobro|entrada/.test(t)){tipo="in"}else if(!t&&monto<0){tipo="out"}else if(/egreso|pago|salida/.test(t))tipo="out";
+    const mo=/bs|bol|ves/.test(norm(g("mon")))?"bs":"usd";const es=norm(g("estado"));const estado=/real|pagad|cobrad/.test(es)?"real":/estim|presup/.test(es)?"est":"comp";
+    let cat=String(g("cat")||"").trim();const L=tipo==="in"?CATS_IN:CATS_OUT;const hit=L.find(c=>norm(c)===norm(cat))||L.find(c=>norm(cat)&&norm(c).includes(norm(cat)));cat=hit||(kind==="cxc"?"Cobranza CxC":kind==="cxp"?"Proveedores":tipo==="in"?"Otros ingresos":"Otros egresos");
+    out.push({id:uid(),kind,tipo,cat,concepto:String(g("concepto")||(kind==="cxc"?"Factura por cobrar":kind==="cxp"?"Factura por pagar":cat)).trim(),contra:String(g("contra")||"").trim(),doc:String(g("doc")||"").trim(),fecha:iso(f),monto:Math.abs(monto),mon:mo,estado,origen:file.name,ts:Date.now()})});
+  const tin=out.filter(x=>x.tipo==="in").reduce((a,x)=>a+toUSD(x.monto,x.mon),0),tout=out.filter(x=>x.tipo==="out").reduce((a,x)=>a+toUSD(x.monto,x.mon),0);
+  const kinds={cxc:out.filter(x=>x.kind==="cxc").length,cxp:out.filter(x=>x.kind==="cxp").length};
+  window.__IMP={name:file.name,rows:out};
+  UI.modal=`<h3>Importar ${esc(file.name)}</h3><div class="alert blu"><span>📄</span><div>${out.length} filas válidas${errs.length?` · ${errs.length} con error (filas ${errs.slice(0,12).join(", ")}${errs.length>12?"…":""}: falta fecha o monto)`:""}.<br>Ingresos ${money(tin)} · Egresos ${money(tout)}${kinds.cxc?` · ${kinds.cxc} facturas por cobrar`:""}${kinds.cxp?` · ${kinds.cxp} facturas por pagar`:""}.</div></div>
+   ${ST.imports.some(x=>x.name===file.name)?`<div class="alert amb"><span>♻️</span><div>Ya existe una importación con este nombre: se reemplaza.</div></div>`:""}
+   ${kinds.cxc&&P().cxcFuente!=="import"?`<div class="alert amb"><span>⚠️</span><div>Trae facturas por cobrar. Para usarlas en vez de la CxC de la app, cambia "Fuente de la CxC" a Excel en Fuentes y supuestos.</div></div>`:""}
+   <div class="tblw" style="max-height:40vh"><table><tr><th class="l">Fecha</th><th class="l">Tipo</th><th class="l">Categoría</th><th class="l">Concepto</th><th class="l">Contraparte</th><th>Monto</th></tr>${out.slice(0,30).map(x=>`<tr><td class="l">${fdy(fromIso(x.fecha))}</td><td class="l">${x.kind||x.tipo}</td><td class="l">${esc(x.cat)}</td><td class="l">${esc(x.concepto)}</td><td class="l">${esc(x.contra)}</td><td class="num">${x.mon==="bs"?"Bs ":"$ "}${x.monto.toLocaleString("es-VE")}</td></tr>`).join("")}</table></div>
+   <div class="row" style="margin-top:14px"><span></span><button class="btn ghost nf" data-act="mclose">Cancelar</button><button class="btn nf" data-act="impok" ${out.length?"":"disabled"}>Importar ${out.length} filas</button></div>`;render()}).catch(e=>toast(String(e.message||e)))}
+function tplCSV(){const rows=[["Tipo","Categoría","Concepto","Contraparte","Documento","Fecha","Monto","Moneda","Estado"],
+  ["CxP","Proveedores","Factura carne","Proveedor X","F-001234","22/12/2026","4500","USD","Comprometido"],
+  ["CxC","Cobranza CxC","Factura","Cliente Y","000456","18/12/2026","1200","USD","Comprometido"],
+  ["Egreso","Impuestos","IVA diciembre","SENIAT","","15/01/2027","38000","Bs","Comprometido"],
+  ["Egreso","Deuda (capital)","Cuota préstamo","Banco Z","","05/01/2027","3000","USD","Comprometido"],
+  ["Ingreso","Otros ingresos","Venta de chatarra","","","30/12/2026","400","USD","Estimado"]];
+  dl("Plantilla Meister Caja.csv","﻿"+rows.map(r=>r.join(";")).join("\r\n"),"text/csv")}
+function dl(name,txt,type){const b=new Blob([txt],{type:type+";charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportCSV(){const B=build(UI.sc);const f=v=>String(Math.round(v*100)/100).replace(".",",");
+  const head=["Concepto"].concat(B.weeks.map((w,i)=>"S"+(i+1)+" "+fdy(w.ini)));const L=[head];ROWS.forEach(r=>{if(r[0]==="sec")L.push([r[1].toUpperCase()]);else L.push([r[1]].concat(B.R[r[0]].map(f)))});
+  dl("Meister Caja 13 semanas "+UI.sc+" "+iso(TODAY)+".csv","﻿"+L.map(r=>r.join(";")).join("\r\n"),"text/csv")}
+
+/* ---------- demostración ---------- */
+function demo(){SES={demo:true};ST=blankST();ST.tasa={v:285.5,fv:fd(TODAY)+"/"+TODAY.getFullYear(),manual:true};ST.params.corteCxc=iso(addD(TODAY,-6));
+  ST.cuentas=[{id:uid(),nombre:"Banesco corriente",banco:"Banesco",mon:"bs",saldo:4200000,restr:false,fecha:iso(TODAY)},{id:uid(),nombre:"Divisas Zelle",banco:"Zelle",mon:"usd",saldo:18500,restr:false,fecha:iso(addD(TODAY,-2))},{id:uid(),nombre:"Caja chica",banco:"",mon:"usd",saldo:900,restr:false,fecha:iso(TODAY)},{id:uid(),nombre:"Garantía arrendamiento",banco:"Mercantil",mon:"usd",saldo:5000,restr:true,fecha:iso(addD(TODAY,-30))}];
+  ST.rec=[{id:uid(),tipo:"out",cat:"Nómina",concepto:"Nómina quincenal",monto:14500,mon:"usd",frec:"quincenal",dia:15},{id:uid(),tipo:"out",cat:"Servicios",concepto:"Electricidad, agua y gas",monto:1800,mon:"usd",frec:"mensual",dia:10},{id:uid(),tipo:"out",cat:"Transporte",concepto:"Fletes contratados",monto:700,mon:"usd",frec:"semanal",dia:5},{id:uid(),tipo:"in",cat:"Ventas de contado",concepto:"Ventas de contado (estimado)",monto:9500,mon:"usd",frec:"semanal",dia:6}];
+  const r=(()=>{let s=7;return()=>(s=(s*9301+49297)%233280)/233280})();
+  const prov=["Frigorífico Andino","Tripas del Centro","Empaques Plásticos CA","Especias La Victoria","Carnes Llano Alto"];
+  ST.movs=[...Array(22)].map((_,i)=>({id:uid(),kind:"cxp",tipo:"out",cat:"Proveedores",concepto:"Factura por pagar",contra:prov[i%5],doc:"F-"+(4100+i),fecha:iso(addD(TODAY,Math.floor(r()*70)-6)),monto:Math.round(700+r()*3200),mon:"usd",estado:"comp",origen:"CxP Profit (ejemplo).xlsx",ts:Date.now()}))
+   .concat([{id:uid(),kind:"",tipo:"out",cat:"Impuestos",concepto:"IVA y retenciones",contra:"SENIAT",doc:"",fecha:iso(addD(TODAY,8)),monto:9800,mon:"usd",estado:"comp",origen:"manual"},{id:uid(),kind:"",tipo:"out",cat:"Impuestos",concepto:"IVA y retenciones",contra:"SENIAT",doc:"",fecha:iso(addD(TODAY,38)),monto:10200,mon:"usd",estado:"est",origen:"manual"},
+     {id:uid(),kind:"",tipo:"out",cat:"Nómina",concepto:"Utilidades y aguinaldos",contra:"Personal",doc:"",fecha:iso(addD(TODAY,3)),monto:26000,mon:"usd",estado:"comp",origen:"manual"},
+     {id:uid(),kind:"",tipo:"out",cat:"CAPEX",concepto:"Anticipo horno nuevo",contra:"Proveedor de equipos",doc:"",fecha:iso(addD(TODAY,45)),monto:15000,mon:"usd",estado:"est",origen:"manual"},
+     {id:uid(),kind:"",tipo:"out",cat:"Deuda (capital)",concepto:"Cuota préstamo",contra:"Banco",doc:"",fecha:iso(addD(TODAY,22)),monto:4000,mon:"usd",estado:"comp",origen:"manual"}]);
+  ST.imports=[{name:"CxP Profit (ejemplo).xlsx",at:Date.now(),n:22}];
+  const cls=["ABASTO LA ESQUINA","AUTOMERCADO PLAZA","CHARCUTERÍA EL ROBLE","PANADERÍA SAN JOSÉ","FOOD SERVICE CENTRO","CADENA NORTE","BODEGÓN ESTE","MERCADITO SUR"];
+  const SEED={};["Haydee Barbacane","Leonardo Cardenas","Franklin Arteaga","Heidy Martinez"].forEach((v,vi)=>{SEED[v]=cls.map((c,ci)=>({cod:"C"+vi+ci,nombre:c,facturas:[...Array(1+Math.floor(r()*3))].map((_,k)=>{const off=Math.floor(r()*110)-80;const v_=addD(TODAY,off);return{n:String(30000+vi*100+ci*10+k),f:fd(addD(v_,-15))+"/"+addD(v_,-15).getFullYear(),v:fd(v_)+"/"+v_.getFullYear(),s:Math.round(300+r()*3200)}})}))});
+  SRC.datos={SEED};SRC.vend={};Object.keys(SEED).forEach((v,vi)=>{SRC.vend[v]={orders:[...Array(4)].map((_,k)=>({id:"OV-0"+vi+k,date:iso(addD(TODAY,-k)),cod:"C"+vi+k,tot:Math.round(400+r()*1800),aprob:k===0?"pendiente":"",hist:{}})),payments:[{date:iso(addD(TODAY,-1)),cod:"C"+vi+"1",fac:String(30000+vi*100+10),monto:Math.round(200+r()*800),ret:0,ver:"pend",tipo:"Transferencia",ref:"88"+vi}]}});
+  SRC.planta={oc:Object.fromEntries([...Array(8)].map((_,i)=>["oc"+i,{id:"oc"+i,num:"OC-00"+(10+i),prov:"p"+(i%3),est:i<5?"rec":"env",ts:+addD(TODAY,-30+i*4),env:+addD(TODAY,-30+i*4),rec:i<5?{ts:+addD(TODAY,-28+i*4)}:null,lines:[{mp:"x",q:200+i*40,p:3.2+i*.2}]}])),prov:{p0:{n:"Frigorífico Andino",lead:2},p1:{n:"Tripas del Centro",lead:3},p2:{n:"Empaques Plásticos CA",lead:5}}};
+  SRC.at=new Date();render()}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act,v=t.dataset.v,id=t.dataset.id;
+  if(a==="mbg"){if(e.target===t){UI.modal=null;render()}return}
+  switch(a){
+   case"login":{const pin=($("#pin")||{}).value||"";if(!/^\d{6}$/.test(pin)){UI.err="El PIN tiene 6 dígitos";render();return}login(pin);break}
+   case"demo":demo();break;
+   case"logout":SES=null;ST=null;SRC={vend:null,datos:null,planta:null,at:null,err:{}};try{sessionStorage.removeItem(LSK+"-pin")}catch(e){}UI.err="";render();break;
+   case"refresh":refresh();break;
+   case"tab":UI.tab=v;UI.modal=null;render();window.scrollTo(0,0);break;
+   case"sc":UI.sc=v;render();break;
+   case"cur":UI.cur=v;render();break;
+   case"det":detModal(t.dataset.k,+t.dataset.i);break;
+   case"mclose":UI.modal=null;render();break;
+   case"csv":exportCSV();break;case"print":window.print();break;
+   case"tpl":tplCSV();break;
+   case"cta":ctaModal(id);break;
+   case"ctasave":{const x={id:$("#c_id").value||uid(),nombre:$("#c_n").value.trim(),banco:$("#c_b").value.trim(),mon:$("#c_m").value,saldo:r2(parseNum($("#c_s").value)),fecha:$("#c_f").value,restr:$("#c_r").checked};
+     if(!x.nombre||!isFinite(x.saldo)){toast("Falta el nombre o el saldo");return}const i=ST.cuentas.findIndex(c=>c.id===x.id);if(i>-1)ST.cuentas[i]=x;else ST.cuentas.push(x);logA("Saldo "+x.nombre+": "+x.saldo+" "+x.mon);UI.modal=null;commit();break}
+   case"ctadel":if(confirm("¿Eliminar esta cuenta?")){ST.cuentas=ST.cuentas.filter(c=>c.id!==id);logA("Cuenta eliminada");UI.modal=null;commit()}break;
+   case"tasa":{const tv=parseNum($("#tasa_v").value);if(!(tv>0)){toast("Tasa inválida");return}ST.tasa={v:tv,fv:$("#tasa_f").value.trim()||fdy(TODAY),manual:true};logA("Tasa manual "+tv);commit();break}
+   case"mov":movModal(id);break;
+   case"movsave":{const x={id:$("#m_id").value||uid(),kind:"",tipo:$("#m_t").value,cat:$("#m_c").value,concepto:$("#m_n").value.trim(),contra:$("#m_p").value.trim(),doc:$("#m_d").value.trim(),fecha:$("#m_f").value,monto:Math.abs(r2(parseNum($("#m_m").value))),mon:$("#m_mo").value,estado:$("#m_e").value,origen:"manual",ts:Date.now()};
+     if(!x.concepto||!x.fecha||!(x.monto>0)){toast("Falta concepto, fecha o monto");return}const i=ST.movs.findIndex(m=>m.id===x.id);if(i>-1)ST.movs[i]=x;else ST.movs.push(x);logA((i>-1?"Editado: ":"Nuevo: ")+x.concepto+" "+x.monto+" "+x.mon);UI.modal=null;commit();break}
+   case"movdel":if(confirm("¿Eliminar este registro?")){ST.movs=ST.movs.filter(m=>m.id!==id);logA("Registro eliminado");UI.modal=null;commit()}break;
+   case"rec":recModal(id);break;
+   case"recsave":{const x={id:$("#r_id").value||uid(),tipo:$("#m_t").value,cat:$("#m_c").value,concepto:$("#r_n").value.trim(),monto:Math.abs(r2(parseNum($("#r_m").value))),mon:$("#r_mo").value,frec:$("#r_f").value,dia:+$("#r_d").value||15,desde:$("#r_de").value,hasta:$("#r_ha").value};
+     if(!x.concepto||!(x.monto>0)){toast("Falta concepto o monto");return}const i=ST.rec.findIndex(r=>r.id===x.id);if(i>-1)ST.rec[i]=x;else ST.rec.push(x);logA("Recurrente: "+x.concepto);UI.modal=null;commit();break}
+   case"recdel":if(confirm("¿Eliminar este pago recurrente?")){ST.rec=ST.rec.filter(r=>r.id!==id);UI.modal=null;commit()}break;
+   case"impok":{const I=window.__IMP;if(!I)return;ST.movs=ST.movs.filter(m=>m.origen!==I.name).concat(I.rows);ST.imports=ST.imports.filter(x=>x.name!==I.name).concat({name:I.name,at:Date.now(),n:I.rows.length});logA("Importado "+I.name+" ("+I.rows.length+")");UI.modal=null;window.__IMP=null;commit();toast("Importadas "+I.rows.length+" filas");break}
+   case"impdel":if(confirm("¿Quitar todas las filas de "+v+"?")){ST.movs=ST.movs.filter(m=>m.origen!==v);ST.imports=ST.imports.filter(x=>x.name!==v);logA("Quitado "+v);commit()}break;
+  }});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="imp_f"&&t.files&&t.files[0]){importFile(t.files[0]);t.value="";return}
+  if(t.id==="m_t"){const c=$("#m_c");if(c)c.innerHTML=catOpts(t.value)}
+  if(t.dataset.p){const k=t.dataset.p;let v=t.value;if(!["corteCxc","cxcFuente","ocModo"].includes(k))v=+parseNum(v)||0;P()[k]=v;logA("Supuesto "+k+" = "+v);commit()}
+  if(t.dataset.sc){P().sc[t.dataset.sc][t.dataset.f]=+parseNum(t.value)||0;logA("Escenario "+t.dataset.sc+" "+t.dataset.f+" = "+t.value);commit()}
+  if(t.dataset.b){const b=P().buckets[+t.dataset.b],j=+t.dataset.j;let v=+parseNum(t.value)||0;if(j>1)v=Math.max(0,Math.min(WEEKS-1,v-1));if(j===1)v=Math.max(0,Math.min(100,v));b[j]=v;if(b[3]<b[2])b[3]=b[2];commit()}});
+document.addEventListener("input",e=>{if(e.target.id==="filt"){UI.filt=e.target.value;const pos=e.target.selectionStart;render();const f=$("#filt");if(f){f.focus();f.setSelectionRange(pos,pos)}}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pin")$('[data-act="login"]').click();if(e.key==="Escape"&&UI.modal){UI.modal=null;render()}});
+
+(function boot(){let pin=null;try{pin=sessionStorage.getItem(LSK+"-pin")}catch(e){}if(pin)login(pin);else render()})();
+</script>
+</body>
+</html>
